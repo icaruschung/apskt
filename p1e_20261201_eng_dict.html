@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Spidey Dictation Hero - Lucas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Bangers for comic titles, Inter & Noto Sans TC for crisp readability -->
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --spidey-red: #E23636;
+            --spidey-dark-red: #B11313;
+            --spidey-blue: #01387A;
+            --spidey-light-blue: #1D63B8;
+            --spidey-gold: #FFD700;
+            --comic-ink: #111827;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #0b192c;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Prevent scrolling strictly */
+            height: 100dvh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .font-comic {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 0.05em;
+        }
+
+        /* Comic Book Borders & Shadows */
+        .comic-border {
+            border: 3px solid var(--comic-ink);
+        }
+        .comic-border-sm {
+            border: 2px solid var(--comic-ink);
+        }
+        .comic-shadow {
+            box-shadow: 3px 3px 0px var(--comic-ink);
+        }
+        .comic-shadow-sm {
+            box-shadow: 2px 2px 0px var(--comic-ink);
+        }
+        .comic-btn {
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .comic-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--comic-ink);
+        }
+
+        /* Halftone & Web Background Pattern */
+        .spidey-bg {
+            background-color: #F4F7FB;
+            background-image: radial-gradient(#CBD5E1 1.2px, transparent 1.2px);
+            background-size: 14px 14px;
+        }
+
+        .spidey-header-bg {
+            background: linear-gradient(135deg, var(--spidey-red) 0%, var(--spidey-dark-red) 100%);
+        }
+
+        /* Shake Animation for Wrong Tap */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px) rotate(-3deg); }
+            40% { transform: translateX(6px) rotate(3deg); }
+            60% { transform: translateX(-4px) rotate(-2deg); }
+            80% { transform: translateX(4px) rotate(2deg); }
+        }
+        .animate-shake {
+            animation: gentleShake 0.38s cubic-bezier(.36,.07,.19,.97) both;
+            background-color: #FEE2E2 !important;
+            border-color: #DC2626 !important;
+            color: #DC2626 !important;
+        }
+
+        /* Gold Hint Glow Animation */
+        @keyframes goldPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.8), 2px 2px 0px #111827;
+            }
+            50% {
+                transform: scale(1.08);
+                box-shadow: 0 0 14px 4px rgba(255, 215, 0, 0.95), 2px 2px 0px #111827;
+            }
+        }
+        .gold-hint-tile {
+            background: linear-gradient(180deg, #FFF066 0%, #FFD700 100%) !important;
+            border-color: #111827 !important;
+            color: #111827 !important;
+            animation: goldPulse 1.1s infinite ease-in-out;
+        }
+
+        /* Pop-in Badge Animation */
+        @keyframes comicPop {
+            0% { transform: scale(0.3) rotate(-12deg); opacity: 0; }
+            65% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-comic-pop {
+            animation: comicPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Web Shoot Line Animation */
+        @keyframes webShoot {
+            0% { stroke-dashoffset: 200; opacity: 0.2; }
+            50% { stroke-dashoffset: 0; opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0; }
+        }
+        .web-shoot-anim {
+            stroke-dasharray: 200;
+            animation: webShoot 0.7s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Mobile Container: Strictly max-w-[420px] and h-[100dvh] -->
+    <div id="app" class="relative w-full max-w-[420px] h-[100dvh] spidey-bg flex flex-col justify-between overflow-hidden shadow-2xl border-x-4 border-gray-900">
+        
+        <!-- Decorative Corner Spiderweb SVG -->
+        <svg class="absolute top-12 right-0 w-28 h-28 text-slate-300/60 pointer-events-none z-0" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M100 0 L0 100 M100 0 L30 100 M100 0 L65 100 M100 0 L0 65 M100 0 L0 30"/>
+            <path d="M80 0 Q 75 25 100 20 M60 0 Q 50 50 100 40 M40 0 Q 25 75 100 60 M20 0 Q 0 100 100 80"/>
+        </svg>
+        <svg class="absolute bottom-14 left-0 w-24 h-24 text-slate-300/60 pointer-events-none z-0 rotate-180" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M100 0 L0 100 M100 0 L30 100 M100 0 L65 100 M100 0 L0 65 M100 0 L0 30"/>
+            <path d="M80 0 Q 75 25 100 20 M60 0 Q 50 50 100 40 M40 0 Q 25 75 100 60"/>
+        </svg>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: HOME MISSION HUB (Compact 1-Screen Dashboard)     -->
+        <!-- ========================================================= -->
+        <div id="home-view" class="relative z-10 flex-1 flex flex-col justify-between overflow-hidden">
+            <!-- Home Header -->
+            <header class="spidey-header-bg text-white px-3.5 pt-3 pb-2.5 border-b-4 border-gray-900 shrink-0">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-full bg-[#01387A] comic-border-sm flex items-center justify-center shadow-inner shrink-0">
+                            <svg class="w-8 h-8" viewBox="0 0 36 36">
+                                <circle cx="18" cy="18" r="16" fill="#E23636"/>
+                                <path d="M6 15 C8 11, 14 13, 15 19 C11 21, 7 19, 6 15 Z" fill="white" stroke="#111827" stroke-width="2"/>
+                                <path d="M30 15 C28 11, 22 13, 21 19 C25 21, 29 19, 30 15 Z" fill="white" stroke="#111827" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h1 class="font-comic text-2xl leading-none tracking-wider text-[#FFD700] drop-shadow-[1.5px_1.5px_0px_#111827]">SPIDEY SPELLER</h1>
+                                <span class="bg-[#01387A] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-gray-900">LUCAS P.1</span>
+                            </div>
+                            <p class="text-[11px] font-bold text-red-100 mt-0.5">Dictation Training Headquarters</p>
+                        </div>
+                    </div>
+
+                    <!-- Global Voice Speed Toggle -->
+                    <button onclick="toggleSpeed()" class="speed-toggle-btn comic-btn bg-white text-gray-900 comic-border-sm comic-shadow-sm min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1" title="Voice Speed">
+                        <span>🐢</span><span class="speed-label-text">1.0x</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Home Main Body -->
+            <div class="flex-1 flex flex-col justify-between p-3 overflow-hidden">
+                <!-- Overall Mastery Card -->
+                <div class="bg-white comic-border comic-shadow rounded-2xl p-3.5 shrink-0">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span id="home-rank-badge" class="bg-[#01387A] text-[#FFD700] border border-gray-900 text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide">
+                            🕷️ Web Rookie
+                        </span>
+                        <span id="home-mastery-pct" class="text-sm font-black text-[#E23636]">0%</span>
+                    </div>
+
+                    <div class="flex items-baseline justify-between mb-1.5">
+                        <h2 class="text-base font-black text-gray-900">Overall Word Mastery</h2>
+                        <span id="home-mastery-count" class="text-sm font-black text-[#01387A]">0 / 35 Mastered</span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-4 bg-slate-200 rounded-full p-0.5 border-2 border-gray-900 overflow-hidden">
+                        <div id="home-mastery-bar" class="h-full bg-gradient-to-r from-[#E23636] via-[#FFD700] to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+
+                    <p id="home-mission-hint" class="text-xs font-bold text-gray-600 mt-2 leading-snug">
+                        Complete 10 random words per mission to conquer all 35 words!
+                    </p>
+                </div>
+
+                <!-- Primary Action: Start 10-Word Random Mission -->
+                <button onclick="startMission('random10')" class="comic-btn w-full bg-gradient-to-b from-[#E23636] to-[#B11313] text-white comic-border comic-shadow rounded-2xl p-3.5 flex items-center justify-between text-left my-1.5">
+                    <div>
+                        <div class="font-comic text-2xl tracking-wider text-[#FFD700] drop-shadow-[1.5px_1.5px_0px_#111827] leading-tight">
+                            START 10-WORD MISSION 🕸️
+                        </div>
+                        <div id="home-start-sub" class="text-xs font-extrabold text-white/95 mt-0.5">
+                            10 random words • Prioritizes new words first
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-[#FFD700] text-gray-900 comic-border-sm flex items-center justify-center font-black text-xl shrink-0">
+                        ▶
+                    </div>
+                </button>
+
+                <!-- Secondary Actions Row -->
+                <div class="grid grid-cols-2 gap-2.5 shrink-0">
+                    <button onclick="startMission('tricky')" class="comic-btn bg-[#FFFBEB] text-gray-900 comic-border comic-shadow-sm min-h-[54px] p-2.5 rounded-2xl flex flex-col items-center justify-center text-center">
+                        <span class="text-xs font-black text-[#01387A]">Practice Tricky ⭐</span>
+                        <span id="home-tricky-count" class="text-[11px] font-extrabold text-amber-700 mt-0.5">(0 Starred)</span>
+                    </button>
+
+                    <button onclick="toggleWordListModal(true)" class="comic-btn bg-white text-gray-900 comic-border comic-shadow-sm min-h-[54px] p-2.5 rounded-2xl flex flex-col items-center justify-center text-center">
+                        <span class="text-xs font-black text-[#01387A]">Word Bank 📋</span>
+                        <span class="text-[11px] font-extrabold text-gray-600 mt-0.5">(All 35 Words)</span>
+                    </button>
+                </div>
+
+                <!-- Bottom Mini Legend -->
+                <div class="bg-[#01387A] text-white comic-border-sm rounded-xl px-3 py-2 flex items-center justify-between text-[11px] font-bold shrink-0">
+                    <span>📚 Worksheet (23) + Unit 4 Song (12)</span>
+                    <span id="home-remaining-pill" class="bg-[#FFD700] text-gray-900 px-2 py-0.5 rounded-md font-black">35 Left</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: PRACTICE / 10-WORD MISSION SCREEN                 -->
+        <!-- ========================================================= -->
+        <div id="mission-view" class="hidden relative z-10 flex-1 flex flex-col justify-between overflow-hidden">
+            
+            <!-- TOP HEADER: Always-Visible Home Button | Progress | Speed | Star -->
+            <header class="spidey-header-bg text-white px-2.5 pt-2.5 pb-2 border-b-4 border-gray-900 shrink-0">
+                <div class="flex items-center justify-between gap-1.5">
+                    <!-- Prominent Always-Accessible Home Button -->
+                    <button onclick="goHome()" class="comic-btn bg-[#FFD700] text-gray-900 comic-border-sm comic-shadow-sm min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 shrink-0" title="Back to Home Screen">
+                        <span>🏠</span><span>Home</span>
+                    </button>
+
+                    <!-- Center Mission Title & Counter -->
+                    <div class="flex-1 text-center min-w-0 px-1">
+                        <div id="mission-title-label" class="font-comic text-base leading-none tracking-wider text-[#FFD700] drop-shadow-[1px_1px_0px_#111827] truncate">
+                            10-WORD MISSION
+                        </div>
+                        <div class="mt-1 flex items-center justify-center gap-1.5">
+                            <div class="w-20 bg-gray-900/40 h-2.5 rounded-full p-0.5 border border-gray-900 overflow-hidden">
+                                <div id="progress-bar" class="bg-[#FFD700] h-full rounded-full transition-all duration-300" style="width: 10%;"></div>
+                            </div>
+                            <span id="progress-text" class="text-[11px] font-black text-white bg-gray-900/60 px-1.5 py-0.2 rounded">1 / 10</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Controls: Speed Toggle & Star Toggle -->
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="toggleSpeed()" class="speed-toggle-btn comic-btn bg-white text-gray-900 comic-border-sm comic-shadow-sm min-h-[44px] px-2 py-1 rounded-xl text-xs font-black flex items-center gap-0.5" title="Voice Speed">
+                            <span>🐢</span><span class="speed-label-text">1.0x</span>
+                        </button>
+                        <button id="bookmark-btn" onclick="toggleCurrentStar()" class="comic-btn bg-white text-gray-500 comic-border-sm comic-shadow-sm min-h-[44px] w-10 rounded-xl flex items-center justify-center text-lg" aria-label="Star Tricky Word">
+                            ☆
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- MAIN INTERACTIVE STAGE -->
+            <main class="relative z-10 flex-1 flex flex-col justify-between p-2.5 overflow-hidden">
+                
+                <!-- Top Row inside Stage: Step Switcher + Auto-Dictate Toggle -->
+                <div class="flex items-center justify-between gap-1.5 shrink-0">
+                    <div class="flex items-center gap-1 bg-white comic-border-sm comic-shadow-sm rounded-xl p-1">
+                        <button id="tab-step1" onclick="setStep(1)" class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-black transition-colors bg-[#01387A] text-white">
+                            1. Study 👀
+                        </button>
+                        <button id="tab-step2" onclick="setStep(2)" class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-black transition-colors text-gray-700 hover:bg-gray-100">
+                            2. Web Build 🕸️
+                        </button>
+                    </div>
+
+                    <!-- Auto Dictation Mode Toggle -->
+                    <button id="auto-mode-btn" onclick="toggleAutoMode()" class="comic-btn bg-[#FFD700] text-gray-900 comic-border-sm comic-shadow-sm min-h-[44px] px-2.5 py-1 rounded-xl text-[11px] font-black uppercase tracking-tight">
+                        ▶ Auto: OFF
+                    </button>
+                </div>
+
+                <!-- CENTER CARD: Dynamic Content for Step 1 (Study) or Step 2 (Tap-to-Build) -->
+                <div id="card-container" class="relative my-1.5 flex-1 bg-white comic-border comic-shadow rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+                    
+                    <!-- Auto-Dictation Banner -->
+                    <div id="auto-banner" class="hidden bg-[#01387A] text-[#FFD700] text-xs font-black px-3 py-1 rounded-xl border-2 border-gray-900 flex items-center justify-between shrink-0">
+                        <span id="auto-status-text">🎙️ Listening & Advancing...</span>
+                        <button onclick="toggleAutoMode()" class="bg-[#E23636] text-white px-2 py-0.5 rounded text-[10px] border border-gray-900">STOP</button>
+                    </div>
+
+                    <!-- STEP 1 VIEW: STUDY & LISTEN -->
+                    <div id="step1-view" class="flex-1 flex flex-col items-center justify-center text-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <span id="step1-tag" class="bg-blue-100 text-[#01387A] border border-[#01387A] text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                                Worksheet
+                            </span>
+                            <span id="step1-mastered-pill" class="hidden bg-emerald-100 text-emerald-800 border border-emerald-600 text-[11px] font-extrabold px-2 py-0.5 rounded-full">
+                                ✅ Mastered
+                            </span>
+                        </div>
+
+                        <!-- Big English Word with Syllable/Chunk Display -->
+                        <div class="my-1">
+                            <div id="study-word" class="text-4xl sm:text-[42px] font-black tracking-tight text-gray-900 leading-none">
+                                people
+                            </div>
+                            <div id="study-chunks" class="text-sm font-extrabold text-[#E23636] tracking-widest mt-1.5">
+                                peo·ple
+                            </div>
+                        </div>
+
+                        <!-- Traditional Chinese Meaning Pill -->
+                        <div class="bg-[#FFFBEB] border-2 border-[#FFD700] px-4 py-1.5 rounded-2xl shadow-sm">
+                            <span id="study-zh" class="text-2xl font-black text-gray-900">人</span>
+                        </div>
+
+                        <!-- Big Listen Button + Ready to Spell Trigger -->
+                        <div class="flex items-center gap-2.5 mt-2 w-full max-w-[320px]">
+                            <button onclick="speakCurrentWord()" class="comic-btn flex-1 min-h-[48px] bg-[#01387A] text-white comic-border-sm comic-shadow-sm py-2.5 px-3 rounded-xl font-black text-sm flex items-center justify-center gap-1.5">
+                                <span class="text-lg">🔊</span> Listen
+                            </button>
+                            <button onclick="setStep(2)" class="comic-btn flex-1 min-h-[48px] bg-[#E23636] text-white comic-border-sm comic-shadow-sm py-2.5 px-3 rounded-xl font-black text-sm flex items-center justify-center gap-1">
+                                <span>Ready to Spell! 🕸️</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2 VIEW: TAP-TO-BUILD LETTER TILE PUZZLE -->
+                    <div id="step2-view" class="hidden flex-1 flex flex-col justify-between overflow-hidden">
+                        <!-- Clue Header: Chinese Meaning + Peek + Audio Replay -->
+                        <div class="flex items-center justify-between bg-slate-100 border-2 border-gray-900 rounded-xl px-2.5 py-1.5 shrink-0 gap-1">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="bg-[#E23636] text-white text-[10px] font-black px-1.5 py-0.5 rounded border border-gray-900 shrink-0">MEANING</span>
+                                <span id="build-zh" class="text-lg font-black text-gray-900 truncate">人</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="setStep(1)" class="comic-btn bg-white text-gray-800 border-2 border-gray-900 min-h-[38px] px-2 py-1 rounded-lg text-xs font-black" title="Peek at Word">
+                                    👀 Peek
+                                </button>
+                                <button onclick="triggerManualHint()" class="comic-btn bg-[#FFD700] text-gray-900 border-2 border-gray-900 min-h-[38px] px-2 py-1 rounded-lg text-xs font-black" title="Gold Tile Hint">
+                                    💡
+                                </button>
+                                <button onclick="speakCurrentWord()" class="comic-btn bg-[#01387A] text-white border-2 border-gray-900 min-h-[38px] px-2.5 py-1 rounded-lg text-xs font-black flex items-center gap-1">
+                                    🔊 Listen
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Target Letter Slots Area -->
+                        <div class="my-auto py-1 flex flex-col items-center justify-center">
+                            <div id="target-slots" class="flex flex-wrap items-center justify-center gap-1.5 max-w-full">
+                                <!-- Slots injected dynamically -->
+                            </div>
+                            <p id="build-helper-msg" class="text-[11px] font-bold text-gray-500 mt-1.5 text-center">
+                                Tap the web tiles below in order!
+                            </p>
+                        </div>
+
+                        <!-- Scrambled Letter Tiles Pool -->
+                        <div class="bg-blue-50/80 border-2 border-dashed border-[#01387A] rounded-xl p-2 shrink-0">
+                            <div id="letter-pool" class="flex flex-wrap items-center justify-center gap-1.5">
+                                <!-- Scrambled tiles injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WORD CELEBRATION OVERLAY -->
+                    <div id="celebration-overlay" class="hidden absolute inset-0 bg-[#01387A]/95 z-20 flex flex-col items-center justify-center text-center p-4 text-white">
+                        <svg class="w-20 h-20 mb-1" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="42" fill="#E23636" stroke="#111827" stroke-width="4"/>
+                            <path class="web-shoot-anim" d="M50 8 L50 92 M8 50 L92 50 M20 20 L80 80 M80 20 L20 80" stroke="#FFD700" stroke-width="3" fill="none"/>
+                            <text x="50" y="58" text-anchor="middle" font-size="34">🕷️</text>
+                        </svg>
+                        <div id="hero-badge-title" class="animate-comic-pop font-comic text-3xl text-[#FFD700] tracking-wider drop-shadow-[2px_2px_0px_#111827]">
+                            THWIP! AMAZING LUCAS!
+                        </div>
+                        <p id="celebration-word" class="text-2xl font-black text-white mt-1 tracking-wide">people</p>
+                        <p id="celebration-zh" class="text-sm font-bold text-blue-200 mb-3">人</p>
+                        <div class="flex gap-2.5 w-full max-w-[290px]">
+                            <button onclick="resetCurrentBuild()" class="comic-btn flex-1 min-h-[44px] bg-white text-gray-900 comic-border-sm comic-shadow-sm py-2 rounded-xl font-black text-xs">
+                                🔄 Again
+                            </button>
+                            <button id="celebration-next-btn" onclick="nextWord()" class="comic-btn flex-1 min-h-[44px] bg-[#FFD700] text-gray-900 comic-border-sm comic-shadow-sm py-2 rounded-xl font-black text-sm">
+                                Next Word ➔
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTTOM NAVIGATION BAR -->
+                <footer class="shrink-0 flex items-center justify-between gap-2 pt-0.5">
+                    <button onclick="prevWord()" class="comic-btn min-h-[44px] bg-white text-gray-900 comic-border comic-shadow-sm px-3.5 py-2 rounded-xl font-black text-xs flex items-center gap-1">
+                        ◀ Prev
+                    </button>
+
+                    <div class="flex-1 min-h-[44px] bg-[#01387A] text-white comic-border comic-shadow-sm py-1.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5">
+                        <span class="text-sm">🕸️</span>
+                        <span class="text-xs font-black">Total Mastered:</span>
+                        <span id="mastered-count" class="bg-[#FFD700] text-gray-900 px-2 py-0.5 rounded-full text-xs font-black">0/35</span>
+                    </div>
+
+                    <button onclick="nextWord()" class="comic-btn min-h-[44px] bg-[#E23636] text-white comic-border comic-shadow-sm px-3.5 py-2 rounded-xl font-black text-xs flex items-center gap-1">
+                        Next ▶
+                    </button>
+                </footer>
+            </main>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: MISSION COMPLETE SUMMARY SCREEN                   -->
+        <!-- ========================================================= -->
+        <div id="summary-view" class="hidden relative z-10 flex-1 flex flex-col justify-between p-3.5 text-center overflow-hidden">
+            <div class="spidey-header-bg text-white comic-border comic-shadow rounded-2xl p-3.5 shrink-0">
+                <div class="text-4xl mb-1">🏆🕷️</div>
+                <h2 class="font-comic text-3xl text-[#FFD700] tracking-wider drop-shadow-[2px_2px_0px_#111827]">
+                    MISSION COMPLETE!
+                </h2>
+                <p class="text-xs font-extrabold text-red-100 mt-0.5">Awesome job, Hero Lucas!</p>
+            </div>
+
+            <div class="bg-white comic-border comic-shadow rounded-2xl p-3.5 my-2 flex-1 flex flex-col justify-center gap-2.5 overflow-hidden">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-blue-50 border-2 border-[#01387A] rounded-xl p-2.5">
+                        <div id="summary-session-count" class="text-2xl font-black text-[#01387A]">10</div>
+                        <div class="text-[11px] font-extrabold text-gray-700">Words Practiced</div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-600 rounded-xl p-2.5">
+                        <div id="summary-newly-mastered" class="text-2xl font-black text-emerald-700">+10</div>
+                        <div class="text-[11px] font-extrabold text-gray-700">Newly Mastered</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-100 border-2 border-gray-900 rounded-xl p-2.5">
+                    <div class="flex justify-between text-xs font-black text-gray-900 mb-1">
+                        <span>Total Progress</span>
+                        <span id="summary-total-text">10 / 35 Mastered</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-gray-300 rounded-full p-0.5 border border-gray-900 overflow-hidden">
+                        <div id="summary-total-bar" class="h-full bg-[#FFD700] rounded-full transition-all duration-500" style="width: 28%;"></div>
+                    </div>
+                </div>
+
+                <p id="summary-encouragement" class="text-xs font-bold text-gray-600">
+                    Keep going! Start another 10-word mission to master the remaining words.
+                </p>
+            </div>
+
+            <div class="flex flex-col gap-2 shrink-0">
+                <button onclick="startMission('random10')" class="comic-btn w-full min-h-[48px] bg-[#E23636] text-white comic-border comic-shadow rounded-xl font-black text-sm flex items-center justify-center gap-1.5">
+                    <span>Next 10-Word Mission 🕸️</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="summary-tricky-btn" onclick="startMission('tricky')" class="comic-btn min-h-[44px] bg-[#FFFBEB] text-gray-900 comic-border-sm comic-shadow-sm rounded-xl font-black text-xs">
+                        Review Tricky ⭐
+                    </button>
+                    <button onclick="goHome()" class="comic-btn min-h-[44px] bg-[#01387A] text-white comic-border-sm comic-shadow-sm rounded-xl font-black text-xs">
+                        🏠 Back to Home
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- WORD BANK MODAL (All 35 Words + Reset Progress)           -->
+        <!-- ========================================================= -->
+        <div id="wordlist-modal" class="hidden absolute inset-0 bg-gray-900/80 z-30 flex items-end justify-center p-2">
+            <div class="bg-white w-full h-[88%] comic-border rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+                <div class="spidey-header-bg text-white px-3.5 py-2.5 border-b-4 border-gray-900 flex items-center justify-between shrink-0">
+                    <div>
+                        <h2 class="font-comic text-xl text-[#FFD700] tracking-wide">ALL 35 WORDS BANK</h2>
+                        <p class="text-[11px] font-bold text-red-100">Tap 🔊 to hear • Tap ☆ for Tricky Words</p>
+                    </div>
+                    <button onclick="toggleWordListModal(false)" class="comic-btn min-h-[38px] bg-white text-gray-900 comic-border-sm px-2.5 py-1 rounded-lg text-xs font-black">
+                        ✕ Close
+                    </button>
+                </div>
+
+                <!-- Filter Tabs inside Modal -->
+                <div class="flex gap-1.5 p-2 bg-slate-100 border-b-2 border-gray-900 shrink-0">
+                    <button id="modal-filter-all" onclick="setModalFilter(false)" class="flex-1 min-h-[38px] py-1.5 rounded-lg text-xs font-black bg-[#01387A] text-white border border-gray-900">
+                        All (35)
+                    </button>
+                    <button id="modal-filter-star" onclick="setModalFilter(true)" class="flex-1 min-h-[38px] py-1.5 rounded-lg text-xs font-black bg-white text-gray-800 border border-gray-900">
+                        ⭐ Tricky (<span id="modal-star-count">0</span>)
+                    </button>
+                </div>
+
+                <!-- Scrollable Word List -->
+                <div id="modal-list-container" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Reset Progress Footer with 2-Tap Inline Confirmation (No confirm()) -->
+                <div class="p-2 bg-slate-100 border-t-2 border-gray-900 flex items-center justify-between gap-2 shrink-0">
+                    <span class="text-[11px] font-bold text-gray-600">Finished all 35 words?</span>
+                    <button id="reset-progress-btn" onclick="handleResetProgressClick()" class="comic-btn min-h-[38px] bg-white text-red-600 border-2 border-red-600 px-3 py-1 rounded-lg text-xs font-black">
+                        Reset Progress
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CUSTOM TOAST MESSAGE -->
+        <div id="toast-msg" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-40 bg-gray-900 text-[#FFD700] border-2 border-[#FFD700] px-3.5 py-1.5 rounded-full text-xs font-black shadow-lg whitespace-nowrap">
+            Message
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. EXACT 35 VOCABULARY WORDS BANK
+        // ==========================================
+        const VOCAB_DATA = [
+            // Worksheet Nouns (23 words)
+            { id: 1, word: "people", syllables: "peo·ple", meaning: "人", category: "Worksheet" },
+            { id: 2, word: "mother", syllables: "moth·er", meaning: "媽媽", category: "Worksheet" },
+            { id: 3, word: "students", syllables: "stu·dents", meaning: "學生", category: "Worksheet" },
+            { id: 4, word: "animals", syllables: "an·i·mals", meaning: "動物", category: "Worksheet" },
+            { id: 5, word: "birds", syllables: "birds", meaning: "鳥", category: "Worksheet" },
+            { id: 6, word: "dogs", syllables: "dogs", meaning: "狗", category: "Worksheet" },
+            { id: 7, word: "places", syllables: "pla·ces", meaning: "地方", category: "Worksheet" },
+            { id: 8, word: "home", syllables: "home", meaning: "家", category: "Worksheet" },
+            { id: 9, word: "restaurants", syllables: "res·tau·rants", meaning: "餐廳", category: "Worksheet" },
+            { id: 10, word: "things", syllables: "things", meaning: "事物", category: "Worksheet" },
+            { id: 11, word: "eggs", syllables: "eggs", meaning: "雞蛋", category: "Worksheet" },
+            { id: 12, word: "pencils", syllables: "pen·cils", meaning: "鉛筆", category: "Worksheet" },
+            { id: 13, word: "chairs", syllables: "chairs", meaning: "椅子", category: "Worksheet" },
+            { id: 14, word: "potato chips", syllables: "po·ta·to chips", meaning: "薯片", category: "Worksheet" },
+            { id: 15, word: "tomatoes", syllables: "to·ma·toes", meaning: "番茄", category: "Worksheet" },
+            { id: 16, word: "carrots", syllables: "car·rots", meaning: "紅蘿蔔", category: "Worksheet" },
+            { id: 17, word: "robot", syllables: "ro·bot", meaning: "機械人", category: "Worksheet" },
+            { id: 18, word: "father", syllables: "fa·ther", meaning: "爸爸", category: "Worksheet" },
+            { id: 19, word: "doctor", syllables: "doc·tor", meaning: "醫生", category: "Worksheet" },
+            { id: 20, word: "classroom", syllables: "class·room", meaning: "課室", category: "Worksheet" },
+            { id: 21, word: "cola", syllables: "co·la", meaning: "可樂", category: "Worksheet" },
+            { id: 22, word: "sweets", syllables: "sweets", meaning: "糖果", category: "Worksheet" },
+            { id: 23, word: "children", syllables: "chil·dren", meaning: "小朋友", category: "Worksheet" },
+            // Unit 4 "My Home" Song (12 words)
+            { id: 24, word: "live", syllables: "live", meaning: "居住", category: "Unit 4 Song" },
+            { id: 25, word: "flat", syllables: "flat", meaning: "單位", category: "Unit 4 Song" },
+            { id: 26, word: "house", syllables: "house", meaning: "屋", category: "Unit 4 Song" },
+            { id: 27, word: "sleep", syllables: "sleep", meaning: "睡覺", category: "Unit 4 Song" },
+            { id: 28, word: "bedroom", syllables: "bed·room", meaning: "睡房", category: "Unit 4 Song" },
+            { id: 29, word: "bed", syllables: "bed", meaning: "床", category: "Unit 4 Song" },
+            { id: 30, word: "eat", syllables: "eat", meaning: "吃", category: "Unit 4 Song" },
+            { id: 31, word: "kitchen", syllables: "kitch·en", meaning: "廚房", category: "Unit 4 Song" },
+            { id: 32, word: "spoon", syllables: "spoon", meaning: "湯匙", category: "Unit 4 Song" },
+            { id: 33, word: "play", syllables: "play", meaning: "玩", category: "Unit 4 Song" },
+            { id: 34, word: "garden", syllables: "gar·den", meaning: "花園", category: "Unit 4 Song" },
+            { id: 35, word: "ball", syllables: "ball", meaning: "球", category: "Unit 4 Song" }
+        ];
+
+        const HERO_PRAISES = [
+            "THWIP! SUPER LUCAS!",
+            "SPIDEY SENSE POWER!",
+            "WEB-TASTIC SPELLING!",
+            "HERO LEVEL UP, LUCAS!",
+            "AMAZING WEB SHOT!"
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE & STORAGE
+        // ==========================================
+        let state = {
+            screen: 'home',        // 'home' | 'mission' | 'summary'
+            missionType: 'random10', // 'random10' | 'tricky' | 'single'
+            sessionWords: [],      // Array of word objects for current mission
+            sessionNewlyMastered: 0,
+            currentIndex: 0,       // Index within sessionWords
+            step: 1,               // 1 = Study & Listen, 2 = Tap-to-Build
+            speechRate: 1.0,       // 1.0 or 0.7
+            trickyIds: new Set(JSON.parse(localStorage.getItem('lucas_spidey_tricky') || localStorage.getItem('lucas_spidey_stars') || '[]')),
+            masteredIds: new Set(JSON.parse(localStorage.getItem('lucas_spidey_mastered') || '[]')),
+            autoMode: false,
+            autoTimer: null,
+            // Step 2 Puzzle State
+            targetChars: [],
+            builtCount: 0,
+            wrongAttemptsOnSlot: 0,
+            poolTiles: [],
+            hintActive: false
+        };
+
+        function saveProgress() {
+            localStorage.setItem('lucas_spidey_tricky', JSON.stringify([...state.trickyIds]));
+            localStorage.setItem('lucas_spidey_mastered', JSON.stringify([...state.masteredIds]));
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ==========================================
+        // 3. SCREEN NAVIGATION & 10-WORD MISSION ENGINE
+        // ==========================================
+        function switchScreen(screenName) {
+            state.screen = screenName;
+            document.getElementById('home-view').classList.toggle('hidden', screenName !== 'home');
+            document.getElementById('mission-view').classList.toggle('hidden', screenName !== 'mission');
+            document.getElementById('summary-view').classList.toggle('hidden', screenName !== 'summary');
+        }
+
+        function goHome() {
+            if (state.autoMode) stopAutoMode();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('celebration-overlay').classList.add('hidden');
+            renderHome();
+            switchScreen('home');
+        }
+
+        function startMission(type, singleWordId = null) {
+            if (state.autoMode) stopAutoMode();
+            state.missionType = type;
+            state.sessionNewlyMastered = 0;
+            state.currentIndex = 0;
+            state.step = 1;
+
+            if (type === 'random10') {
+                // Prioritize unmastered words first so Lucas conquers all 35 over time!
+                const unmastered = shuffleArray(VOCAB_DATA.filter(w => !state.masteredIds.has(w.id)));
+                const mastered = shuffleArray(VOCAB_DATA.filter(w => state.masteredIds.has(w.id)));
+
+                if (unmastered.length >= 10) {
+                    state.sessionWords = unmastered.slice(0, 10);
+                } else if (unmastered.length > 0) {
+                    // Combine all remaining unmastered words + random mastered words to make 10
+                    const needed = 10 - unmastered.length;
+                    state.sessionWords = shuffleArray([...unmastered, ...mastered.slice(0, needed)]);
+                } else {
+                    // All 35 conquered! Pick 10 random words for hero review
+                    state.sessionWords = shuffleArray(VOCAB_DATA).slice(0, 10);
+                }
+                document.getElementById('mission-title-label').textContent = "10-WORD MISSION";
+            } else if (type === 'tricky') {
+                const trickyList = VOCAB_DATA.filter(w => state.trickyIds.has(w.id));
+                if (trickyList.length === 0) {
+                    showToast("Tap ☆ on any hard word first to add it to Tricky Words!");
+                    return;
+                }
+                state.sessionWords = shuffleArray(trickyList);
+                document.getElementById('mission-title-label').textContent = `TRICKY WORDS (${state.sessionWords.length})`;
+            } else if (type === 'single' && singleWordId !== null) {
+                const found = VOCAB_DATA.find(w => w.id === singleWordId);
+                if (!found) return;
+                state.sessionWords = [found];
+                document.getElementById('mission-title-label').textContent = "WORD PRACTICE";
+            }
+
+            document.getElementById('celebration-overlay').classList.add('hidden');
+            switchScreen('mission');
+            renderMission(true);
+        }
+
+        function showMissionSummary() {
+            if (state.autoMode) stopAutoMode();
+            const totalMastered = state.masteredIds.size;
+            const totalWords = VOCAB_DATA.length;
+            const pct = Math.round((totalMastered / totalWords) * 100);
+            const remaining = totalWords - totalMastered;
+
+            document.getElementById('summary-session-count').textContent = state.sessionWords.length;
+            document.getElementById('summary-newly-mastered').textContent = `+${state.sessionNewlyMastered}`;
+            document.getElementById('summary-total-text').textContent = `${totalMastered} / ${totalWords} Mastered (${pct}%)`;
+            document.getElementById('summary-total-bar').style.width = `${pct}%`;
+
+            const trickyBtn = document.getElementById('summary-tricky-btn');
+            trickyBtn.textContent = `Review Tricky ⭐ (${state.trickyIds.size})`;
+
+            const encEl = document.getElementById('summary-encouragement');
+            if (remaining === 0) {
+                encEl.textContent = "🎉 INCREDIBLE! Lucas has mastered ALL 35 dictation words!";
+            } else {
+                encEl.textContent = `Only ${remaining} new word${remaining === 1 ? '' : 's'} left to conquer all 35!`;
+            }
+
+            switchScreen('summary');
+        }
+
+        function renderHome() {
+            const totalMastered = state.masteredIds.size;
+            const totalWords = VOCAB_DATA.length;
+            const pct = Math.round((totalMastered / totalWords) * 100);
+            const remaining = totalWords - totalMastered;
+
+            document.getElementById('home-mastery-count').textContent = `${totalMastered} / ${totalWords} Mastered`;
+            document.getElementById('home-mastery-pct').textContent = `${pct}%`;
+            document.getElementById('home-mastery-bar').style.width = `${pct}%`;
+            document.getElementById('home-tricky-count').textContent = `(${state.trickyIds.size} Starred)`;
+            document.getElementById('home-remaining-pill').textContent = remaining === 0 ? "All 35 Done! 🏆" : `${remaining} New Left`;
+
+            // Update Spider-Man Hero Rank
+            const rankBadge = document.getElementById('home-rank-badge');
+            if (totalMastered === 0) {
+                rankBadge.textContent = "🕷️ Web Rookie";
+            } else if (totalMastered < 15) {
+                rankBadge.textContent = "🕸️ Web-Slinger";
+            } else if (totalMastered < 35) {
+                rankBadge.textContent = "⚡ Amazing Spidey";
+            } else {
+                rankBadge.textContent = "👑 Ultimate Spidey Hero";
+            }
+
+            // Helpful hint on how many missions remain
+            const hintEl = document.getElementById('home-mission-hint');
+            const startSub = document.getElementById('home-start-sub');
+            if (remaining === 0) {
+                hintEl.textContent = "All 35 words mastered! Play a 10-word review mission anytime.";
+                startSub.textContent = "10 random review words from all 35";
+            } else if (remaining <= 10) {
+                hintEl.textContent = `Final stretch! Only ${remaining} unmastered word${remaining === 1 ? '' : 's'} left in this mission!`;
+                startSub.textContent = `Includes all ${remaining} remaining new word${remaining === 1 ? '' : 's'}!`;
+            } else {
+                const missionsLeft = Math.ceil(remaining / 10);
+                hintEl.textContent = `About ${missionsLeft} short 10-word missions left to master all 35 words!`;
+                startSub.textContent = "10 random words • Prioritizes unmastered first";
+            }
+
+            syncSpeedButtons();
+        }
+
+        // ==========================================
+        // 4. WEB SPEECH AUDIO ENGINE & CHIME
+        // ==========================================
+        let preferredVoice = null;
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            preferredVoice = voices.find(v => v.lang === 'en-GB' && v.name.includes('Google')) ||
+                             voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) ||
+                             voices.find(v => v.lang.startsWith('en-')) ||
+                             voices[0];
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function playSuccessChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 cheerful triad
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.08);
+                    osc.stop(ctx.currentTime + idx * 0.08 + 0.26);
+                });
+            } catch (e) {
+                // Ignore audio context restrictions if any
+            }
+        }
+
+        function speakText(text, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Audio not supported on this browser");
+                if (onEndCallback) setTimeout(onEndCallback, 1200);
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (preferredVoice) utterance.voice = preferredVoice;
+            utterance.lang = 'en-US';
+            utterance.rate = state.speechRate;
+            utterance.pitch = 1.05;
+
+            utterance.onend = () => {
+                if (onEndCallback) onEndCallback();
+            };
+            utterance.onerror = () => {
+                if (onEndCallback) onEndCallback();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakCurrentWord(onEndCallback = null) {
+            const item = state.sessionWords[state.currentIndex];
+            if (!item) return;
+            speakText(item.word, onEndCallback);
+        }
+
+        function syncSpeedButtons() {
+            const isSlow = state.speechRate === 0.7;
+            document.querySelectorAll('.speed-label-text').forEach(el => {
+                el.textContent = isSlow ? '0.7x' : '1.0x';
+            });
+            document.querySelectorAll('.speed-toggle-btn').forEach(btn => {
+                btn.classList.toggle('bg-[#FFD700]', isSlow);
+                btn.classList.toggle('bg-white', !isSlow);
+            });
+        }
+
+        function toggleSpeed() {
+            state.speechRate = state.speechRate === 1.0 ? 0.7 : 1.0;
+            syncSpeedButtons();
+            showToast(state.speechRate === 0.7 ? "🐢 Slow Clear Voice (0.7x)" : "⚡ Normal Voice (1.0x)");
+            if (state.screen === 'mission') {
+                speakCurrentWord();
+            }
+        }
+
+        // ==========================================
+        // 5. AUTO-DICTATION MODE (1.2s PAUSE)
+        // ==========================================
+        function toggleAutoMode() {
+            state.autoMode = !state.autoMode;
+            const btn = document.getElementById('auto-mode-btn');
+            const banner = document.getElementById('auto-banner');
+
+            if (state.autoMode) {
+                btn.textContent = "⏹ Auto: ON";
+                btn.classList.replace('bg-[#FFD700]', 'bg-[#01387A]');
+                btn.classList.replace('text-gray-900', 'text-[#FFD700]');
+                banner.classList.remove('hidden');
+                runAutoDictationCycle();
+            } else {
+                stopAutoMode();
+            }
+        }
+
+        function stopAutoMode() {
+            state.autoMode = false;
+            clearTimeout(state.autoTimer);
+            const btn = document.getElementById('auto-mode-btn');
+            const banner = document.getElementById('auto-banner');
+            if (btn) {
+                btn.textContent = "▶ Auto: OFF";
+                btn.classList.replace('bg-[#01387A]', 'bg-[#FFD700]');
+                btn.classList.replace('text-[#FFD700]', 'text-gray-900');
+            }
+            if (banner) banner.classList.add('hidden');
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+
+        function runAutoDictationCycle() {
+            if (!state.autoMode) return;
+            const statusText = document.getElementById('auto-status-text');
+            statusText.textContent = "🔊 Speaking word...";
+
+            speakCurrentWord(() => {
+                if (!state.autoMode) return;
+                statusText.textContent = "⏳ Next word in 1.2s...";
+                state.autoTimer = setTimeout(() => {
+                    if (!state.autoMode) return;
+                    if (state.currentIndex < state.sessionWords.length - 1) {
+                        state.currentIndex++;
+                        renderMission(false);
+                        runAutoDictationCycle();
+                    } else {
+                        stopAutoMode();
+                        showToast("🎉 Auto-Dictation Finished!");
+                    }
+                }, 1200);
+            });
+        }
+
+        // ==========================================
+        // 6. STARRED TRICKY WORDS LOGIC
+        // ==========================================
+        function toggleCurrentStar() {
+            const item = state.sessionWords[state.currentIndex];
+            if (!item) return;
+
+            if (state.trickyIds.has(item.id)) {
+                state.trickyIds.delete(item.id);
+                showToast(`Removed "${item.word}" from Tricky Words`);
+            } else {
+                state.trickyIds.add(item.id);
+                showToast(`⭐ Saved "${item.word}" to Tricky Words!`);
+            }
+            saveProgress();
+            renderMission(false);
+        }
+
+        // ==========================================
+        // 7. 2-STEP MEMORY COACH & TAP-TO-BUILD PUZZLE
+        // ==========================================
+        function setStep(stepNum) {
+            if (state.autoMode && stepNum === 2) stopAutoMode();
+            state.step = stepNum;
+            document.getElementById('celebration-overlay').classList.add('hidden');
+
+            if (stepNum === 2) {
+                initBuildPuzzle();
+            }
+            renderMission(stepNum === 2);
+        }
+
+        function initBuildPuzzle() {
+            const item = state.sessionWords[state.currentIndex];
+            const word = item.word;
+
+            state.targetChars = word.split('');
+            state.builtCount = 0;
+            state.wrongAttemptsOnSlot = 0;
+            state.hintActive = false;
+
+            const tiles = state.targetChars.map((ch, idx) => ({
+                id: idx,
+                char: ch,
+                used: false
+            }));
+
+            for (let i = tiles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+            }
+            if (tiles.length > 1 && tiles.map(t => t.char).join('') === word) {
+                [tiles[0], tiles[1]] = [tiles[1], tiles[0]];
+            }
+
+            state.poolTiles = tiles;
+        }
+
+        function handleTileTap(tileId) {
+            const tile = state.poolTiles.find(t => t.id === tileId);
+            if (!tile || tile.used) return;
+
+            const expectedChar = state.targetChars[state.builtCount];
+
+            if (tile.char === expectedChar) {
+                tile.used = true;
+                state.builtCount++;
+                state.wrongAttemptsOnSlot = 0;
+                state.hintActive = false;
+                renderBuildPuzzle();
+
+                if (state.builtCount === state.targetChars.length) {
+                    handleWordCompleted();
+                }
+            } else {
+                state.wrongAttemptsOnSlot++;
+                const tileEl = document.getElementById(`pool-tile-${tileId}`);
+                if (tileEl) {
+                    tileEl.classList.remove('animate-shake');
+                    void tileEl.offsetWidth;
+                    tileEl.classList.add('animate-shake');
+                }
+
+                if (state.wrongAttemptsOnSlot >= 2) {
+                    state.hintActive = true;
+                    document.getElementById('build-helper-msg').innerHTML =
+                        `<span class="text-amber-600 font-black">✨ Spidey Hint: Tap the glowing gold tile!</span>`;
+                    renderBuildPuzzle();
+                } else {
+                    document.getElementById('build-helper-msg').innerHTML =
+                        `<span class="text-[#E23636] font-extrabold">Oops! Listen carefully and try again!</span>`;
+                }
+            }
+        }
+
+        function triggerManualHint() {
+            state.hintActive = true;
+            document.getElementById('build-helper-msg').innerHTML =
+                `<span class="text-amber-600 font-black">💡 Gold Hint activated! Tap the glowing tile!</span>`;
+            renderBuildPuzzle();
+        }
+
+        function resetCurrentBuild() {
+            document.getElementById('celebration-overlay').classList.add('hidden');
+            initBuildPuzzle();
+            renderBuildPuzzle();
+            speakCurrentWord();
+        }
+
+        function handleWordCompleted() {
+            const item = state.sessionWords[state.currentIndex];
+            if (!state.masteredIds.has(item.id)) {
+                state.masteredIds.add(item.id);
+                state.sessionNewlyMastered++;
+            }
+            saveProgress();
+            document.getElementById('mastered-count').textContent = `${state.masteredIds.size}/${VOCAB_DATA.length}`;
+
+            const isLastWord = state.currentIndex === state.sessionWords.length - 1;
+            const praise = HERO_PRAISES[Math.floor(Math.random() * HERO_PRAISES.length)];
+            document.getElementById('hero-badge-title').textContent = praise;
+            document.getElementById('celebration-word').textContent = item.word;
+            document.getElementById('celebration-zh').textContent = item.meaning;
+
+            const nextBtn = document.getElementById('celebration-next-btn');
+            nextBtn.textContent = isLastWord ? "Finish Mission 🏆" : "Next Word ➔";
+
+            document.getElementById('celebration-overlay').classList.remove('hidden');
+
+            playSuccessChime();
+            speakText(item.word);
+        }
+
+        function renderBuildPuzzle() {
+            const item = state.sessionWords[state.currentIndex];
+            document.getElementById('build-zh').textContent = item.meaning;
+
+            const slotsContainer = document.getElementById('target-slots');
+            const poolContainer = document.getElementById('letter-pool');
+
+            const isLongWord = state.targetChars.length >= 10;
+            const slotSizeClass = isLongWord ? 'w-7 h-9 text-base' : 'w-9 h-11 text-xl';
+            const tileSizeClass = isLongWord ? 'min-w-[36px] min-h-[44px] px-2 text-lg' : 'min-w-[44px] min-h-[44px] px-2.5 text-xl';
+
+            // 1. Render Target Slots
+            slotsContainer.innerHTML = state.targetChars.map((ch, idx) => {
+                const isFilled = idx < state.builtCount;
+                const isCurrent = idx === state.builtCount;
+                const isSpace = ch === ' ';
+
+                if (isFilled) {
+                    return `
+                        <div class="${slotSizeClass} rounded-xl bg-[#01387A] text-white border-2 border-gray-900 font-black flex items-center justify-center shadow-sm">
+                            ${isSpace ? '␣' : ch}
+                        </div>
+                    `;
+                } else if (isCurrent) {
+                    return `
+                        <div class="${slotSizeClass} rounded-xl bg-amber-100 border-2 border-[#E23636] text-[#E23636] font-black flex items-center justify-center animate-pulse">
+                            ${isSpace ? '␣' : '_'}
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="${slotSizeClass} rounded-xl bg-slate-100 border-2 border-dashed border-gray-400 text-gray-400 font-bold flex items-center justify-center">
+                            ${isSpace ? '␣' : ''}
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            // 2. Render Scrambled Letter Tiles Pool
+            const expectedChar = state.targetChars[state.builtCount];
+            let hintHighlightedOne = false;
+
+            poolContainer.innerHTML = state.poolTiles.map(tile => {
+                if (tile.used) {
+                    return `<div class="${tileSizeClass} rounded-xl bg-gray-200/60 border-2 border-gray-300 opacity-30"></div>`;
+                }
+
+                let isHintTile = false;
+                if (state.hintActive && !hintHighlightedOne && tile.char === expectedChar) {
+                    isHintTile = true;
+                    hintHighlightedOne = true;
+                }
+
+                const displayChar = tile.char === ' ' ? 'SPACE ␣' : tile.char;
+                const spaceExtra = tile.char === ' ' ? 'text-xs px-3' : '';
+
+                return `
+                    <button
+                        id="pool-tile-${tile.id}"
+                        onclick="handleTileTap(${tile.id})"
+                        class="comic-btn ${tileSizeClass} ${spaceExtra} rounded-xl bg-white text-gray-900 comic-border-sm comic-shadow-sm font-black flex items-center justify-center ${isHintTile ? 'gold-hint-tile' : ''}">
+                        ${displayChar}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 8. MISSION NAVIGATION & UI RENDERING
+        // ==========================================
+        function nextWord() {
+            if (state.autoMode) stopAutoMode();
+            document.getElementById('celebration-overlay').classList.add('hidden');
+
+            if (state.currentIndex < state.sessionWords.length - 1) {
+                state.currentIndex++;
+                state.step = 1; // Always start next word on Step 1 Study & Listen
+                renderMission(true);
+            } else {
+                // Completed all words in this mission!
+                showMissionSummary();
+            }
+        }
+
+        function prevWord() {
+            if (state.autoMode) stopAutoMode();
+            document.getElementById('celebration-overlay').classList.add('hidden');
+            if (state.currentIndex > 0) {
+                state.currentIndex--;
+                state.step = 1;
+                renderMission(true);
+            } else {
+                showToast("This is the first word in your mission!");
+            }
+        }
+
+        function renderMission(autoSpeak = false) {
+            const total = state.sessionWords.length;
+            const item = state.sessionWords[state.currentIndex];
+            if (!item) return;
+
+            const currentPos = state.currentIndex + 1;
+            document.getElementById('progress-text').textContent = `${currentPos} / ${total}`;
+            document.getElementById('progress-bar').style.width = `${(currentPos / total) * 100}%`;
+            document.getElementById('mastered-count').textContent = `${state.masteredIds.size}/${VOCAB_DATA.length}`;
+            syncSpeedButtons();
+
+            // Bookmark Star
+            const isStarred = state.trickyIds.has(item.id);
+            const bookmarkBtn = document.getElementById('bookmark-btn');
+            bookmarkBtn.textContent = isStarred ? '⭐' : '☆';
+            bookmarkBtn.classList.toggle('bg-[#FFFBEB]', isStarred);
+            bookmarkBtn.classList.toggle('border-[#FFD700]', isStarred);
+
+            // Toggle Step Tabs & Views
+            const tab1 = document.getElementById('tab-step1');
+            const tab2 = document.getElementById('tab-step2');
+            const view1 = document.getElementById('step1-view');
+            const view2 = document.getElementById('step2-view');
+
+            if (state.step === 1) {
+                tab1.className = "min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-black transition-colors bg-[#01387A] text-white";
+                tab2.className = "min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-black transition-colors text-gray-700 hover:bg-gray-100";
+                view1.classList.remove('hidden');
+                view2.classList.add('hidden');
+
+                document.getElementById('step1-tag').textContent = item.category;
+                document.getElementById('step1-mastered-pill').classList.toggle('hidden', !state.masteredIds.has(item.id));
+                document.getElementById('study-word').textContent = item.word;
+                document.getElementById('study-chunks').textContent = item.syllables;
+                document.getElementById('study-zh').textContent = item.meaning;
+            } else {
+                tab2.className = "min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-black transition-colors bg-[#E23636] text-white";
+                tab1.className = "min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-black transition-colors text-gray-700 hover:bg-gray-100";
+                view2.classList.remove('hidden');
+                view1.classList.add('hidden');
+
+                document.getElementById('build-helper-msg').textContent = "Tap the web tiles below in order!";
+                renderBuildPuzzle();
+            }
+
+            if (autoSpeak) {
+                speakCurrentWord();
+            }
+        }
+
+        // ==========================================
+        // 9. WORD BANK MODAL & RESET PROGRESS
+        // ==========================================
+        let modalShowStarOnly = false;
+        let resetConfirmArmed = false;
+        let resetArmTimer = null;
+
+        function toggleWordListModal(show) {
+            const modal = document.getElementById('wordlist-modal');
+            if (show) {
+                resetConfirmArmed = false;
+                updateResetButtonUI();
+                renderModalList();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function setModalFilter(starOnly) {
+            modalShowStarOnly = starOnly;
+            renderModalList();
+        }
+
+        function toggleStarFromModal(e, wordId) {
+            e.stopPropagation();
+            if (state.trickyIds.has(wordId)) {
+                state.trickyIds.delete(wordId);
+            } else {
+                state.trickyIds.add(wordId);
+            }
+            saveProgress();
+            renderModalList();
+            if (state.screen === 'home') renderHome();
+            if (state.screen === 'mission') renderMission(false);
+        }
+
+        function practiceSingleWordFromModal(wordId) {
+            toggleWordListModal(false);
+            startMission('single', wordId);
+        }
+
+        function handleResetProgressClick() {
+            if (!resetConfirmArmed) {
+                resetConfirmArmed = true;
+                updateResetButtonUI();
+                clearTimeout(resetArmTimer);
+                resetArmTimer = setTimeout(() => {
+                    resetConfirmArmed = false;
+                    updateResetButtonUI();
+                }, 3500);
+            } else {
+                // Confirmed: Reset mastery progress
+                clearTimeout(resetArmTimer);
+                resetConfirmArmed = false;
+                state.masteredIds.clear();
+                saveProgress();
+                updateResetButtonUI();
+                renderModalList();
+                renderHome();
+                showToast("🔄 Mastery progress reset to 0 / 35!");
+            }
+        }
+
+        function updateResetButtonUI() {
+            const btn = document.getElementById('reset-progress-btn');
+            if (!btn) return;
+            if (resetConfirmArmed) {
+                btn.textContent = "Tap Again to Confirm!";
+                btn.className = "comic-btn min-h-[38px] bg-red-600 text-white border-2 border-gray-900 px-3 py-1 rounded-lg text-xs font-black";
+            } else {
+                btn.textContent = "Reset Progress";
+                btn.className = "comic-btn min-h-[38px] bg-white text-red-600 border-2 border-red-600 px-3 py-1 rounded-lg text-xs font-black";
+            }
+        }
+
+        function renderModalList() {
+            document.getElementById('modal-star-count').textContent = state.trickyIds.size;
+            const btnAll = document.getElementById('modal-filter-all');
+            const btnStar = document.getElementById('modal-filter-star');
+
+            if (modalShowStarOnly) {
+                btnStar.className = "flex-1 min-h-[38px] py-1.5 rounded-lg text-xs font-black bg-[#FFD700] text-gray-900 border border-gray-900";
+                btnAll.className = "flex-1 min-h-[38px] py-1.5 rounded-lg text-xs font-black bg-white text-gray-800 border border-gray-900";
+            } else {
+                btnAll.className = "flex-1 min-h-[38px] py-1.5 rounded-lg text-xs font-black bg-[#01387A] text-white border border-gray-900";
+                btnStar.className = "flex-1 min-h-[38px] py-1.5 rounded-lg text-xs font-black bg-white text-gray-800 border border-gray-900";
+            }
+
+            const items = modalShowStarOnly
+                ? VOCAB_DATA.filter(w => state.trickyIds.has(w.id))
+                : VOCAB_DATA;
+
+            const container = document.getElementById('modal-list-container');
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-gray-500 font-bold text-sm">
+                        No Tricky Words starred yet!<br>Tap ☆ next to any hard word to save it here.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const isStar = state.trickyIds.has(item.id);
+                const isMastered = state.masteredIds.has(item.id);
+
+                return `
+                    <div onclick="practiceSingleWordFromModal(${item.id})"
+                         class="flex items-center justify-between p-2.5 rounded-xl border-2 cursor-pointer transition-colors ${isMastered ? 'bg-emerald-50/60 border-emerald-300' : 'bg-white border-gray-200 hover:border-[#01387A]'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${isMastered ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-gray-700'}">
+                                ${isMastered ? '✅' : item.id}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="font-black text-base text-gray-900 leading-tight truncate">${item.word}</div>
+                                <div class="text-xs font-bold text-gray-500 truncate">${item.meaning} • <span class="text-[10px]">${item.category}</span></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="event.stopPropagation(); speakText('${item.word.replace(/'/g, "\\'")}')" class="w-10 h-10 rounded-lg bg-slate-100 border border-gray-300 flex items-center justify-center text-base" title="Listen">
+                                🔊
+                            </button>
+                            <button onclick="toggleStarFromModal(event, ${item.id})" class="w-10 h-10 rounded-lg bg-amber-50 border border-amber-300 flex items-center justify-center text-lg" title="Star Word">
+                                ${isStar ? '⭐' : '☆'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+
+        // ==========================================
+        // 10. INITIALIZE ON LOAD
+        // ==========================================
+        window.onload = function() {
+            renderHome();
+            switchScreen('home');
+        };
+    </script>
+</body>
+</html>
